@@ -1,0 +1,6 @@
+[submodule "external/FNA"]
+	path = external/FNA
+	url = https://github.com/FNA-XNA/FNA.git
+[submodule "external/FNA.NetStub"]
+	path = external/FNA.NetStub
+	url = https://github.com/FNA-XNA/FNA.NetStub.git

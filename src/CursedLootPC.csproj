@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Builds the PC port from the files setup.ps1 makes in ..\game from your own copy of the game.
+    Nothing from the game itself is stored in this repository.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>CursedLoot</AssemblyName>
+    <RootNamespace />
+    <LangVersion>12.0</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <PlatformTarget>x64</PlatformTarget>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <NoWarn>$(NoWarn);CS0618;CS0162;CS0168;CS0219;CS0649;CS0169;CS0414;CS8981</NoWarn>
+    <GameDir>$(MSBuildThisFileDirectory)..\game\</GameDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\external\FNA\FNA.Core.csproj" />
+    <Compile Include="$(GameDir)src\**\*.cs" />
+    <Compile Include="..\external\FNA.NetStub\src\**\*.cs" Exclude="..\external\FNA.NetStub\src\Properties\**" Link="NetStub\%(RecursiveDir)%(Filename)%(Extension)" />
+    <None Include="$(GameDir)stfs\584E07D1\Content\**\*" Exclude="$(GameDir)stfs\584E07D1\Content\Audio\Wave Bank.xwb" Link="Content\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="$(GameDir)audio\Wave Bank.xwb" Link="Content\Audio\Wave Bank.xwb" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="$(GameDir)fnalibs\*.dll" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

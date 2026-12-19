@@ -1,0 +1,75 @@
+diff --git a/Eyehook.Framework/EyehookGame.cs b/Eyehook.Framework/EyehookGame.cs
+index b94087d..0f26b9f 100644
+--- a/Eyehook.Framework/EyehookGame.cs
++++ b/Eyehook.Framework/EyehookGame.cs
+@@ -26,6 +26,9 @@ public abstract class EyehookGame : Game
+ 		graphics.PreferredBackBufferWidth = 1280;
+ 		graphics.PreferredBackBufferHeight = 720;
+ 		graphics.SynchronizeWithVerticalRetrace = vSync;
++		// PC port: start fullscreen (FNA scales the 1280x720 image to the screen).
++		// F11 or Alt+Enter switches between fullscreen and a window.
++		graphics.IsFullScreen = true;
+ 		((Game)this).IsFixedTimeStep = fixedTimeStep;
+ 		GamerServicesComponent item = new GamerServicesComponent((Game)(object)this);
+ 		((Collection<IGameComponent>)(object)((Game)this).Components).Add((IGameComponent)(object)item);
+@@ -54,8 +57,23 @@ public abstract class EyehookGame : Game
+ 
+ 	public abstract void DisplayStartScreen();
+ 
++	private bool fullscreenKeyHeld;
++
++	private void UpdateFullscreenToggle()
++	{
++		Microsoft.Xna.Framework.Input.KeyboardState k = Microsoft.Xna.Framework.Input.Keyboard.GetState();
++		bool alt = k.IsKeyDown(Microsoft.Xna.Framework.Input.Keys.LeftAlt) || k.IsKeyDown(Microsoft.Xna.Framework.Input.Keys.RightAlt);
++		bool pressed = k.IsKeyDown(Microsoft.Xna.Framework.Input.Keys.F11) || (alt && k.IsKeyDown(Microsoft.Xna.Framework.Input.Keys.Enter));
++		if (pressed && !fullscreenKeyHeld && IsActive)
++		{
++			graphics.ToggleFullScreen();
++		}
++		fullscreenKeyHeld = pressed;
++	}
++
+ 	protected override void Update(GameTime gameTime)
+ 	{
++		UpdateFullscreenToggle();
+ 		try
+ 		{
+ 			MC.Update(gameTime);
+diff --git a/Loot.Screens/RippleScreen.cs b/Loot.Screens/RippleScreen.cs
+index b5509c4..c0ff9f1 100644
+--- a/Loot.Screens/RippleScreen.cs
++++ b/Loot.Screens/RippleScreen.cs
+@@ -50,15 +50,19 @@ public class RippleScreen : Screen
+ 	public static void Load(ContentManager content)
+ 	{
+ 		pixel = content.Load<Texture2D>("Sprites\\Pixel");
+-		ripple = content.Load<Effect>("FX\\ripple");
+-		waveParam = ripple.Parameters["wave"];
+-		distortionParam = ripple.Parameters["distortion"];
+-		centerParam = ripple.Parameters["centerCoord"];
++		// PC port: the ripple shader is compiled for the Xbox GPU and cannot load on PC.
++		// Without it the transition is a plain fade.
++		// Don't even try to load it: a failed load leaves a broken native object behind.
++		ripple = null;
+ 	}
+ 
+ 	public override void loadContent(ContentManager content)
+ 	{
+ 		//IL_0024: Unknown result type (might be due to invalid IL or missing references)
++		if (ripple == null)
++		{
++			return;
++		}
+ 		waveParam.SetValue(wave);
+ 		distortionParam.SetValue(1f);
+ 		centerParam.SetValue(center);
+@@ -89,7 +93,7 @@ public class RippleScreen : Screen
+ 		{
+ 			float num = (float)(elapsed.TotalSeconds / duration.TotalSeconds);
+ 			wave = MathHelper.Lerp(0f, (float)Math.PI * 2f, num);
+-			waveParam.SetValue(wave);
++			waveParam?.SetValue(wave);
+ 		}
+ 	}
+ 

@@ -1,0 +1,80 @@
+diff --git a/src/GamerServices/Guide.cs b/src/GamerServices/Guide.cs
+index fa1dd7c..4e8efa5 100644
+--- a/src/GamerServices/Guide.cs
++++ b/src/GamerServices/Guide.cs
+@@ -192,8 +192,20 @@ namespace Microsoft.Xna.Framework.GamerServices
+ 			AsyncCallback callback,
+ 			object state
+ 		) {
+-			// FIXME: Surely they don't want us doing this... -flibit
+-			throw new NotSupportedException();
++			return BeginShowMessageBox(PlayerIndex.One, title, text, buttons, focusButton, icon, callback, state);
++		}
++
++		// PC port: show a native Windows message box instead of the Xbox Guide.
++		[System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
++		private static extern int MessageBoxW(IntPtr hWnd, string text, string caption, uint type);
++
++		private sealed class MessageBoxResult : IAsyncResult
++		{
++			public int? Choice;
++			public object AsyncState { get; set; }
++			public System.Threading.WaitHandle AsyncWaitHandle { get { return new System.Threading.ManualResetEvent(true); } }
++			public bool CompletedSynchronously { get { return true; } }
++			public bool IsCompleted { get { return true; } }
+ 		}
+ 
+ 		public static IAsyncResult BeginShowMessageBox(
+@@ -206,14 +218,48 @@ namespace Microsoft.Xna.Framework.GamerServices
+ 			AsyncCallback callback,
+ 			object state
+ 		) {
+-			// FIXME: Surely they don't want us doing this... -flibit
+-			throw new NotSupportedException();
++			List<string> labels = new List<string>(buttons);
++			MessageBoxResult result = new MessageBoxResult();
++			result.AsyncState = state;
++			IsVisible = true;
++			try
++			{
++				// 1 button: OK. 2 buttons: Yes/No. 3 buttons: Yes/No/Cancel.
++				uint type = labels.Count >= 3 ? 3u : labels.Count == 2 ? 4u : 0u;
++				string body = text;
++				if (labels.Count >= 2)
++				{
++					string[] keys = { "Yes", "No", "Cancel" };
++					body += "\n";
++					for (int i = 0; i < labels.Count && i < 3; i += 1)
++					{
++						body += "\n" + keys[i] + " = " + labels[i];
++					}
++				}
++				int ret = MessageBoxW(IntPtr.Zero, body, title, type | 0x00040000u /* topmost */);
++				switch (ret)
++				{
++					case 1: case 6: result.Choice = 0; break; // OK / Yes
++					case 7: result.Choice = 1; break;         // No
++					case 2: result.Choice = labels.Count >= 3 ? 2 : (int?) null; break; // Cancel
++					default: result.Choice = null; break;
++				}
++			}
++			finally
++			{
++				IsVisible = false;
++			}
++			if (callback != null)
++			{
++				callback(result);
++			}
++			return result;
+ 		}
+ 
+ 		public static int? EndShowMessageBox(IAsyncResult result)
+ 		{
+-			// FIXME: Surely they don't want us doing this... -flibit
+-			throw new NotSupportedException();
++			MessageBoxResult r = result as MessageBoxResult;
++			return r == null ? null : r.Choice;
+ 		}
+ 
+ 		public static void DelayNotifications(TimeSpan delay)
