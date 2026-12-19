@@ -15,32 +15,43 @@ from your copy, in the `game\` folder. That folder is git-ignored. Don't commit 
 - Starts fullscreen. **F11** or **Alt+Enter** switches between fullscreen and a window.
 - Saves go to FNA's standard save folder.
 
-## Easiest way: the setup kit
+## Easiest way: the installer
 
-Download `CursedLoot-Recomp-v*.zip` from [Releases](https://github.com/Breakmirrors-sys/Cursed-Loot-Recomp/releases).
-It includes FNA and its native libraries, so you don't need Git. Install the .NET 8 SDK, put `ffmpeg.exe`
-in the kit's `ffmpeg` folder, then drag your Cursed Loot `.7z` onto `Setup.bat`. The game ends up in `CursedLoot-PC\`.
+1. Download `CursedLootSetup-v*.exe` from [Releases](https://github.com/Breakmirrors-sys/Cursed-Loot-Recomp/releases).
+2. Run it, choose your Cursed Loot `.7z` (or drag it onto the window), and click **Install**.
+
+That's it. If the .NET 8 SDK or ffmpeg aren't on your PC, the installer downloads a private copy of each
+(about 250 MB, only the first time). It installs to your own user folder, so no admin rights are needed,
+and puts a shortcut on the desktop. The finished game carries its own .NET runtime, so it runs on any 64-bit Windows PC.
+
+Windows may show a "Windows protected your PC" warning because the installer isn't signed: click
+**More info**, then **Run anyway**.
+
+If Windows can't open your `.7z`, unzip it with any zip program and choose the file inside it instead.
+
+The same kit is also on the Releases page as a `.zip` for people who prefer a script: drag your `.7z` onto `Setup.bat`.
 
 ## Building from source
 
 ### What you need
 
 - Your copy of Cursed Loot for Xbox 360: the `.7z`, or the package file inside it.
-- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
 - [Git](https://git-scm.com/)
-- [7-Zip](https://www.7-zip.org/), only if you give the setup a `.7z`
 - FNA's native libraries (fnalibs): see [FNA's documentation](https://fna-xna.github.io/docs/1%3A-Setting-Up-FNA/) for where to download them.
-- An `ffmpeg.exe` that has the `xma2` decoder (most full builds do).
+
+The .NET 8 SDK and ffmpeg are used if installed, and downloaded into `tools-cache\` if not.
 
 ### Build
 
 ```powershell
 git clone --recursive https://github.com/Breakmirrors-sys/Cursed-Loot-Recomp.git
 cd Cursed-Loot-Recomp
-powershell -ExecutionPolicy Bypass -File setup.ps1 -Package "D:\path\to\Cursed Loot (World) (XBLIG).7z" -FnaLibs "D:\path\to\fnalibs.zip" -Ffmpeg "D:\path\to\ffmpeg.exe"
+powershell -ExecutionPolicy Bypass -File setup.ps1 -Package "D:\path\to\Cursed Loot (World) (XBLIG).7z" -FnaLibs "D:\path\to\fnalibs.zip"
 ```
 
-The game is then in the `CursedLoot-PC` folder. `-Ffmpeg` can be left out if ffmpeg is on your PATH.
+The game is then in the `CursedLoot-PC` folder (or pass `-OutDir`).
+
+To build the release files (the kit zip and the installer exe): `scripts\Make-Kit.ps1 -Version <version> -FnaLibs <fnalibs.zip>`.
 
 The patches were made against one version of `CursedLoot.exe`. The setup warns you if your copy is a different version.
 
@@ -51,7 +62,8 @@ The patches were made against one version of `CursedLoot.exe`. The setup warns y
 3. `scripts\Cleanup-Decompiled.ps1` fixes the decompiler output that doesn't compile.
 4. `tools\PatchApply` applies `patches\game.patch` (the port's changes) and `patches\fna-netstub.patch` (the message boxes in FNA.NetStub). No Git needed.
 5. `tools\WaveBankConvert` decodes the XMA audio with ffmpeg and writes a PC wave bank.
-6. `src\CursedLootPC.csproj` builds it all against FNA.
+6. `src\CursedLootPC.csproj` builds it all against FNA, as a self-contained game.
+7. `installer\` is the one-file installer: a small window that carries the kit and runs `setup.ps1`.
 
 ## Credits
 

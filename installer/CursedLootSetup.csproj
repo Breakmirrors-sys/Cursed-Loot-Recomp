@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The one-file installer for players. It runs on the .NET Framework 4.8 that comes with Windows 10 and 11,
+    so players need nothing installed first. The setup kit (built by scripts\Make-Kit.ps1) is packed inside it;
+    pass its path with -p:KitZip=...
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>CursedLootSetup</AssemblyName>
+    <RootNamespace>CursedLootSetup</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>$(KitVersion)</Version>
+    <Product>Cursed Loot Recomp Setup</Product>
+    <Company>BREAKMIRRORS</Company>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.IO.Compression.FileSystem" />
+    <EmbeddedResource Include="$(KitZip)" LogicalName="kit.zip" Condition="'$(KitZip)' != ''" />
+  </ItemGroup>
+</Project>

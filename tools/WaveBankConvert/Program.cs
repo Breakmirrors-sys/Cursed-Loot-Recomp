@@ -210,8 +210,11 @@ class Program
         }
         var pcm = File.ReadAllBytes(outRaw);
         long want = (long)durationSamples * ch * 2;
-        if (durationSamples > 0 && pcm.Length > want) Array.Resize(ref pcm, (int)want);
-        Console.WriteLine($"    decoded {pcm.Length / (2 * ch)} frames (expected {durationSamples})" + (err.Length > 0 ? " warn: " + err.Trim().Split('\n')[0] : ""));
+        int decoded = pcm.Length / (2 * ch);
+        // Make every sound exactly the length the game's sound bank expects. Older ffmpeg builds decode
+        // the XMA pre-roll too (a little long); newer ones skip it and stop slightly early, so pad with silence.
+        if (durationSamples > 0 && pcm.Length != want) Array.Resize(ref pcm, (int)want);
+        Console.WriteLine($"    decoded {decoded} frames (expected {durationSamples})" + (err.Length > 0 ? " warn: " + err.Trim().Split('\n')[0] : ""));
         return pcm;
     }
 

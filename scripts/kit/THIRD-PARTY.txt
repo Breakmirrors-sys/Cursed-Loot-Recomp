@@ -18,5 +18,9 @@ fnalibs\x64\
 
 Downloaded by setup at build time (not included):
   ILSpy (ilspycmd), https://github.com/icsharpcode/ILSpy (MIT License)
+  .NET 8 SDK, if not installed: https://dotnet.microsoft.com (MIT License), via Microsoft's dotnet-install script
+  ffmpeg, if not installed: LGPL build from https://github.com/BtbN/FFmpeg-Builds (LGPL 2.1+)
+
+The finished game includes the .NET 8 runtime (MIT License) so it runs without .NET installed.
 
 Cursed Loot belongs to its developer. No part of it is included.

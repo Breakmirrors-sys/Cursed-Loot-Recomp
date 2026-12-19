@@ -5,7 +5,8 @@
 .DESCRIPTION
   The kit is this repository's port files plus things players would otherwise have to fetch:
   FNA built ahead of time (lib\FNA.dll), FNA.NetStub's source, and FNA's native libraries.
-  Players still supply their own copy of the game, the .NET 8 SDK and ffmpeg.
+  Players supply only their own copy of the game; setup downloads .NET and ffmpeg if needed.
+  Also builds CursedLootSetup-v<version>.exe, the kit inside a one-file installer.
 
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File scripts\Make-Kit.ps1 -Version 1.0.0 -FnaLibs "$HOME\Downloads\fnalibs.zip"
@@ -49,7 +50,9 @@ $stub = Join-Path $kit "external\FNA.NetStub"
 New-Item -ItemType Directory -Force $stub | Out-Null
 $tar = Join-Path $dist "netstub.tar"
 git -C (Join-Path $Root "external\FNA.NetStub") archive --format=tar -o $tar HEAD src LICENSE
-tar -xf $tar -C $stub
+if ($LASTEXITCODE -ne 0) { throw "git archive of FNA.NetStub failed" }
+& (Join-Path $env:SystemRoot "System32\tar.exe") -xf $tar -C $stub
+if ($LASTEXITCODE -ne 0 -or -not (Test-Path (Join-Path $stub "src\GamerServices\Guide.cs"))) { throw "Unpacking FNA.NetStub failed" }
 Remove-Item $tar
 
 # FNA's native libraries (64-bit Windows).
@@ -62,9 +65,6 @@ Copy-Item (Join-Path $tmp "x64\*.dll") $libsOut
 Copy-Item (Join-Path $tmp "README.txt") (Join-Path $kit "fnalibs\README.txt")
 Remove-Item -Recurse -Force $tmp
 
-New-Item -ItemType Directory -Force (Join-Path $kit "ffmpeg") | Out-Null
-Set-Content -Encoding ascii (Join-Path $kit "ffmpeg\PUT-FFMPEG-HERE.txt") "Put ffmpeg.exe in this folder (or have ffmpeg on your PATH). See README.txt."
-
 Copy-Item (Join-Path $Root "scripts\kit\README.txt") (Join-Path $kit "README.txt")
 Copy-Item (Join-Path $Root "scripts\kit\THIRD-PARTY.txt") (Join-Path $kit "THIRD-PARTY.txt")
 
@@ -72,3 +72,13 @@ $zip = Join-Path $dist "$name.zip"
 if (Test-Path $zip) { Remove-Item -Force $zip }
 Compress-Archive -Path $kit -DestinationPath $zip
 Write-Host "Kit: $zip"
+
+# The one-file installer: the kit zip packed inside a small window program.
+$setupOut = Join-Path $dist "setup-build"
+if (Test-Path $setupOut) { Remove-Item -Recurse -Force $setupOut }
+& $dotnet build -c Release -nologo -v q (Join-Path $Root "installer\CursedLootSetup.csproj") "-p:KitZip=$zip" "-p:KitVersion=$Version" -o $setupOut
+if ($LASTEXITCODE -ne 0) { throw "Installer build failed" }
+$exe = Join-Path $dist "CursedLootSetup-v$Version.exe"
+Copy-Item -Force (Join-Path $setupOut "CursedLootSetup.exe") $exe
+Remove-Item -Recurse -Force $setupOut
+Write-Host "Installer: $exe"
