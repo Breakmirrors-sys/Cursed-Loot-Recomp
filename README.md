@@ -15,7 +15,15 @@ from your copy, in the `game\` folder. That folder is git-ignored. Don't commit 
 - Starts fullscreen. **F11** or **Alt+Enter** switches between fullscreen and a window.
 - Saves go to FNA's standard save folder.
 
-## What you need
+## Easiest way: the setup kit
+
+Download `CursedLoot-Recomp-v*.zip` from [Releases](https://github.com/Breakmirrors-sys/Cursed-Loot-Recomp/releases).
+It includes FNA and its native libraries, so you don't need Git. Install the .NET 8 SDK, put `ffmpeg.exe`
+in the kit's `ffmpeg` folder, then drag your Cursed Loot `.7z` onto `Setup.bat`. The game ends up in `CursedLoot-PC\`.
+
+## Building from source
+
+### What you need
 
 - Your copy of Cursed Loot for Xbox 360: the `.7z`, or the package file inside it.
 - [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
@@ -24,7 +32,7 @@ from your copy, in the `game\` folder. That folder is git-ignored. Don't commit 
 - FNA's native libraries (fnalibs): see [FNA's documentation](https://fna-xna.github.io/docs/1%3A-Setting-Up-FNA/) for where to download them.
 - An `ffmpeg.exe` that has the `xma2` decoder (most full builds do).
 
-## Build
+### Build
 
 ```powershell
 git clone --recursive https://github.com/Breakmirrors-sys/Cursed-Loot-Recomp.git
@@ -32,7 +40,7 @@ cd Cursed-Loot-Recomp
 powershell -ExecutionPolicy Bypass -File setup.ps1 -Package "D:\path\to\Cursed Loot (World) (XBLIG).7z" -FnaLibs "D:\path\to\fnalibs.zip" -Ffmpeg "D:\path\to\ffmpeg.exe"
 ```
 
-The game is then at `src\bin\Release\net8.0\CursedLoot.exe`. `-Ffmpeg` can be left out if ffmpeg is on your PATH.
+The game is then in the `CursedLoot-PC` folder. `-Ffmpeg` can be left out if ffmpeg is on your PATH.
 
 The patches were made against one version of `CursedLoot.exe`. The setup warns you if your copy is a different version.
 
@@ -41,7 +49,7 @@ The patches were made against one version of `CursedLoot.exe`. The setup warns y
 1. `tools\StfsExtract` reads the Xbox 360 package (STFS) and extracts the game.
 2. ILSpy (`ilspycmd`, pinned in `.config\dotnet-tools.json`) decompiles `CursedLoot.exe`.
 3. `scripts\Cleanup-Decompiled.ps1` fixes the decompiler output that doesn't compile.
-4. `patches\game.patch` applies the port's changes. `patches\fna-netstub.patch` adds the message boxes to FNA.NetStub.
+4. `tools\PatchApply` applies `patches\game.patch` (the port's changes) and `patches\fna-netstub.patch` (the message boxes in FNA.NetStub). No Git needed.
 5. `tools\WaveBankConvert` decodes the XMA audio with ffmpeg and writes a PC wave bank.
 6. `src\CursedLootPC.csproj` builds it all against FNA.
 

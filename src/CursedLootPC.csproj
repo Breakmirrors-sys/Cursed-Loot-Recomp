@@ -19,7 +19,11 @@
     <GameDir>$(MSBuildThisFileDirectory)..\game\</GameDir>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\external\FNA\FNA.Core.csproj" />
+    <!-- A Git checkout builds FNA from source; the setup kit ships it prebuilt in lib\. -->
+    <ProjectReference Include="..\external\FNA\FNA.Core.csproj" Condition="Exists('..\external\FNA\FNA.Core.csproj')" />
+    <Reference Include="FNA" Condition="!Exists('..\external\FNA\FNA.Core.csproj')">
+      <HintPath>..\lib\FNA.dll</HintPath>
+    </Reference>
     <Compile Include="$(GameDir)src\**\*.cs" />
     <Compile Include="..\external\FNA.NetStub\src\**\*.cs" Exclude="..\external\FNA.NetStub\src\Properties\**" Link="NetStub\%(RecursiveDir)%(Filename)%(Extension)" />
     <None Include="$(GameDir)stfs\584E07D1\Content\**\*" Exclude="$(GameDir)stfs\584E07D1\Content\Audio\Wave Bank.xwb" Link="Content\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />

@@ -1,0 +1,22 @@
+THIRD-PARTY SOFTWARE IN THIS KIT
+================================
+
+lib\FNA.dll
+  FNA, https://github.com/FNA-XNA/FNA
+  Microsoft Public License (Ms-PL). License texts: lib\FNA-licenses\
+
+external\FNA.NetStub\
+  FNA.NetStub, https://github.com/FNA-XNA/FNA.NetStub
+  Microsoft Public License (Ms-PL). License text: external\FNA.NetStub\LICENSE
+
+fnalibs\x64\
+  Native libraries used by FNA, from https://github.com/FNA-XNA/fnalibs-dailies
+  - SDL3.dll: SDL, https://libsdl.org (zlib License)
+  - FNA3D.dll: FNA3D, https://github.com/FNA-XNA/FNA3D (zlib License)
+  - FAudio.dll: FAudio, https://github.com/FNA-XNA/FAudio (zlib License)
+  - libtheorafile.dll: Theorafile, https://github.com/FNA-XNA/Theorafile (zlib License; includes libtheora/libogg, BSD)
+
+Downloaded by setup at build time (not included):
+  ILSpy (ilspycmd), https://github.com/icsharpcode/ILSpy (MIT License)
+
+Cursed Loot belongs to its developer. No part of it is included.

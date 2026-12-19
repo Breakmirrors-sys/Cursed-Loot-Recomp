@@ -15,18 +15,19 @@
 
 .PARAMETER FnaLibs
   FNA's native libraries: the fnalibs .zip or an unzipped folder (it needs x64\SDL3.dll, FNA3D.dll,
-  FAudio.dll and libtheorafile.dll).
+  FAudio.dll and libtheorafile.dll). The setup kit includes them, so this can be left out there.
 
 .PARAMETER Ffmpeg
-  An ffmpeg.exe built with the xma2 decoder. Defaults to ffmpeg on PATH.
+  An ffmpeg.exe built with the xma2 decoder. Defaults to ffmpeg\ffmpeg.exe next to this script,
+  then ffmpeg on PATH.
 
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File setup.ps1 -Package "D:\Cursed Loot (World) (XBLIG).7z" -FnaLibs "$HOME\Downloads\fnalibs.zip"
 #>
 param(
     [Parameter(Mandatory)][string]$Package,
-    [Parameter(Mandatory)][string]$FnaLibs,
-    [string]$Ffmpeg = "ffmpeg"
+    [string]$FnaLibs,
+    [string]$Ffmpeg
 )
 
 $ErrorActionPreference = "Stop"
@@ -76,25 +77,29 @@ function Test-StfsFile($path) {
 $dotnet = Find-Dotnet
 New-Item -ItemType Directory -Force $Game | Out-Null
 
+Add-Type -Path (Join-Path $Root "tools\PatchApply\PatchApply.cs")
+
 Step "Checking FNA"
-Invoke-Native git @("-C", $Root, "submodule", "update", "--init", "--recursive")
+# In a Git checkout FNA comes from submodules; the setup kit ships it ready to use instead.
+if ((Test-Path (Join-Path $Root ".git")) -and (Get-Command git -ErrorAction SilentlyContinue)) {
+    Invoke-Native git @("-C", $Root, "submodule", "update", "--init", "--recursive")
+}
 $netStub = Join-Path $Root "external\FNA.NetStub"
-$netStubPatch = Join-Path $Root "patches\fna-netstub.patch"
-# A failed check just means the patch isn't applied yet; don't let its message stop the script.
-$ErrorActionPreference = "Continue"
-& git -C $netStub apply --reverse --check --ignore-whitespace $netStubPatch 2>&1 | Out-Null
-$alreadyApplied = ($LASTEXITCODE -eq 0)
-$ErrorActionPreference = "Stop"
-if (-not $alreadyApplied) {
-    Invoke-Native git @("-C", $netStub, "apply", "--ignore-whitespace", $netStubPatch)
-    Write-Host "Applied patches\fna-netstub.patch"
-} else {
+$guide = Join-Path $netStub "src\GamerServices\Guide.cs"
+if (-not (Test-Path $guide)) { throw "FNA.NetStub is missing. In a Git checkout, run: git submodule update --init --recursive" }
+if ((Get-Content -Raw $guide) -match 'MessageBoxW') {
     Write-Host "FNA.NetStub patch already applied"
+} else {
+    Write-Host ([PatchApply]::Apply((Join-Path $Root "patches\fna-netstub.patch"), $netStub))
 }
 
 Step "Copying FNA native libraries"
 $libsDir = Join-Path $Game "fnalibs"
 New-Item -ItemType Directory -Force $libsDir | Out-Null
+if (-not $FnaLibs) {
+    $FnaLibs = Join-Path $Root "fnalibs"
+    if (-not (Test-Path $FnaLibs)) { throw "Pass -FnaLibs with FNA's native libraries (the fnalibs .zip or folder)." }
+}
 $libSource = $FnaLibs
 if ((Test-Path $FnaLibs -PathType Leaf) -and $FnaLibs.EndsWith(".zip")) {
     $libSource = Join-Path $Game "fnalibs-unzipped"
@@ -157,18 +162,17 @@ if (Test-Path $src) { Remove-Item -Recurse -Force $src }
 New-Item -ItemType Directory -Force $src | Out-Null
 Get-ChildItem -LiteralPath $decompiled -Directory | Copy-Item -Recurse -Destination $src
 & (Join-Path $Root "scripts\Cleanup-Decompiled.ps1") -Path $src
-# Run from the repo root: inside a repository, git apply takes paths from the top of the tree.
-Push-Location $Root
-try {
-    Invoke-Native git @("apply", "--ignore-whitespace", "--directory=game/src", (Join-Path $Root "patches\game.patch"))
-} finally { Pop-Location }
-Write-Host "Applied patches\game.patch"
+Write-Host ([PatchApply]::Apply((Join-Path $Root "patches\game.patch"), $src))
 
 Step "Converting the Xbox audio (XMA) to PCM"
 $audio = Join-Path $Game "audio"
 New-Item -ItemType Directory -Force (Join-Path $audio "work") | Out-Null
+if (-not $Ffmpeg) {
+    $local = Join-Path $Root "ffmpeg\ffmpeg.exe"
+    $Ffmpeg = if (Test-Path $local) { $local } else { "ffmpeg" }
+}
 $ffmpegPath = (Get-Command $Ffmpeg -ErrorAction SilentlyContinue).Source
-if (-not $ffmpegPath) { throw "ffmpeg not found. Pass -Ffmpeg with the path to an ffmpeg.exe that has the xma2 decoder." }
+if (-not $ffmpegPath) { throw "ffmpeg not found. Put ffmpeg.exe in the ffmpeg folder next to setup.ps1, or pass -Ffmpeg with its path." }
 $decoders = & $ffmpegPath -hide_banner -decoders 2>$null
 if (-not ($decoders -match '\sxma2\s')) { throw "$ffmpegPath has no xma2 decoder. Use a full ffmpeg build." }
 $converter = Join-Path $Root "tools\WaveBankConvert\WaveBankConvert.csproj"
@@ -179,6 +183,12 @@ Remove-Item -Recurse -Force (Join-Path $audio "work")
 Step "Building"
 Invoke-Native $dotnet @("build", "-c", "Release", (Join-Path $Root "src\CursedLootPC.csproj"))
 
-$out = Join-Path $Root "src\bin\Release\net8.0\CursedLoot.exe"
+# Copy the finished game to one easy-to-find folder.
+$built = Join-Path $Root "src\bin\Release\net8.0"
+$final = Join-Path $Root "CursedLoot-PC"
+if (Test-Path $final) { Remove-Item -Recurse -Force $final }
+Copy-Item -Recurse $built $final
+$out = Join-Path $final "CursedLoot.exe"
 Write-Host "`nDone. Run: $out" -ForegroundColor Green
+Write-Host "The CursedLoot-PC folder is your playable game. Keep it for yourself: it contains the game's files."
 Write-Host "F11 or Alt+Enter switches between fullscreen and a window."

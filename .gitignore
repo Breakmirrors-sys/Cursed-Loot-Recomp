@@ -1,7 +1,14 @@
 # Everything made from the player's own copy of the game. Never commit these.
-game/
+/game/
 # Build output
 bin/
 obj/
 *.user
 .vs/
+# The finished game made by setup.ps1
+/CursedLoot-PC/
+# Local copies used by the setup kit
+/ffmpeg/
+/fnalibs/
+/lib/
+/dist/
