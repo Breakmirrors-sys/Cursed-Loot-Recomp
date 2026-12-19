@@ -28,7 +28,7 @@ $dotnet = (Get-Command dotnet -ErrorAction SilentlyContinue).Source
 if (-not $dotnet) { $dotnet = Join-Path $env:ProgramFiles "dotnet\dotnet.exe" }
 
 # Port files, straight from the repository.
-foreach ($f in @("setup.ps1", "Setup.bat", ".config\dotnet-tools.json", "patches\game.patch", "patches\fna-netstub.patch",
+foreach ($f in @("setup.ps1", "Setup.bat", "tools\Decompile\Program.cs", "tools\Decompile\Decompile.csproj", "patches\game.patch", "patches\fna-netstub.patch",
                  "scripts\Cleanup-Decompiled.ps1", "src\CursedLootPC.csproj",
                  "tools\StfsExtract\StfsExtract.cs", "tools\PatchApply\PatchApply.cs",
                  "tools\WaveBankConvert\Program.cs", "tools\WaveBankConvert\WaveBankConvert.csproj")) {

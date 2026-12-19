@@ -58,7 +58,7 @@ The patches were made against one version of `CursedLoot.exe`. The setup warns y
 ## How it works
 
 1. `tools\StfsExtract` reads the Xbox 360 package (STFS) and extracts the game.
-2. ILSpy (`ilspycmd`, pinned in `.config\dotnet-tools.json`) decompiles `CursedLoot.exe`.
+2. `tools\Decompile` decompiles `CursedLoot.exe` with ILSpy's engine (pinned to 9.1.0.7988), set up so the output is the same on every PC whatever is installed.
 3. `scripts\Cleanup-Decompiled.ps1` fixes the decompiler output that doesn't compile.
 4. `tools\PatchApply` applies `patches\game.patch` (the port's changes) and `patches\fna-netstub.patch` (the message boxes in FNA.NetStub). No Git needed.
 5. `tools\WaveBankConvert` decodes the XMA audio with ffmpeg and writes a PC wave bank.

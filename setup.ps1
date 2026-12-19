@@ -255,15 +255,12 @@ $hash = (Get-FileHash $exe -Algorithm SHA256).Hash
 if ($hash -ne $ExpectedExeHash) {
     Write-Warning "CursedLoot.exe is a different version from the one this port was made for ($hash). The patches may not apply."
 }
-
 Step "Decompiling the game"
 $decompiled = Join-Path $Game "decompiled"
 if (Test-Path $decompiled) { Remove-Item -Recurse -Force $decompiled }
-Push-Location $Root
-try {
-    Invoke-Native $dotnet @("tool", "restore")
-    Invoke-Native $dotnet @("tool", "run", "ilspycmd", "--", "-p", "-o", $decompiled, "-r", (Split-Path $exe), $exe)
-} finally { Pop-Location }
+# tools\Decompile is ILSpy's engine set up so the result is the same on every PC (see its Program.cs).
+Invoke-Native $dotnet @("run", "-c", "Release", "-p:UseSharedCompilation=false", "--project", (Join-Path $Root "tools\Decompile\Decompile.csproj"), "--",
+    $exe, $decompiled, (Split-Path $exe))
 
 Step "Applying the port patches"
 $src = Join-Path $Game "src"

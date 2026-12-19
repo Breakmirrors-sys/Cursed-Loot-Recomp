@@ -17,7 +17,7 @@ fnalibs\x64\
   - libtheorafile.dll: Theorafile, https://github.com/FNA-XNA/Theorafile (zlib License; includes libtheora/libogg, BSD)
 
 Downloaded by setup at build time (not included):
-  ILSpy (ilspycmd), https://github.com/icsharpcode/ILSpy (MIT License)
+  ILSpy's decompiler engine (ICSharpCode.Decompiler), https://github.com/icsharpcode/ILSpy (MIT License)
   .NET 8 SDK, if not installed: https://dotnet.microsoft.com (MIT License), via Microsoft's dotnet-install script
   ffmpeg, if not installed: LGPL build from https://github.com/BtbN/FFmpeg-Builds (LGPL 2.1+)
 
